@@ -1,4 +1,5 @@
 ﻿using Steamworks;
+using Steamworks.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,22 +11,25 @@ namespace BorisMultiplayer.InUnity
 
         private void Awake()
         {
-            GameLobby.OnLobbyLastMemberLeft += Reset;
+            SteamLobby.LobbyLeave += Reset;
 
             _text = GetComponent<Text>();
             Reset();
+
+            SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
         }
 
         private void OnEnable()
         {
-            GameLobby.MemberEntered += UpdateMembers;
-            GameLobby.MemberDisconnected += UpdateMembers;
+            SteamMatchmaking.OnLobbyMemberJoined += OnLobbyMember;
+            SteamMatchmaking.OnLobbyMemberDisconnected += OnLobbyMember;
+            UpdateMembers(SteamLobby.Lobby);
         }
 
         private void OnDisable()
         {
-            GameLobby.MemberEntered -= UpdateMembers;
-            GameLobby.MemberDisconnected -= UpdateMembers;
+            SteamMatchmaking.OnLobbyMemberJoined -= OnLobbyMember;
+            SteamMatchmaking.OnLobbyMemberDisconnected -= OnLobbyMember;
         }
 
         private void Reset()
@@ -33,17 +37,28 @@ namespace BorisMultiplayer.InUnity
             _text.text = "...";
         }
 
-        private void UpdateMembers(LobbyChatUpdate_t args)
+        private void OnLobbyMember(Lobby lobby, Friend friend)
         {
-            Debug.Log("Updating members names");
+            UpdateMembers(lobby);
+        }
+
+        private void UpdateMembers(Lobby lobby)
+        {
+            Debug.Log("Updating the names of members");
 
             _text.text = string.Empty;
 
-            for (int i = 0; i < SteamMatchmaking.GetNumLobbyMembers(GameLobby.LobbyID); i++)
+            foreach (var item in lobby.Members)
             {
-                CSteamID memberID = SteamMatchmaking.GetLobbyMemberByIndex(GameLobby.LobbyID, i);
-                _text.text += SteamFriends.GetFriendPersonaName(memberID) + ", ";
+                _text.text += item.Name + ", ";
             }
+
+            _text.text = _text.text.Remove(_text.text.Length - 2);
+        }
+
+        private void OnLobbyEntered(Lobby lobby)
+        {
+            UpdateMembers(SteamLobby.Lobby);
         }
     }
 }

@@ -31,11 +31,11 @@
     <Reference Include="Assembly-CSharp">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Boris and the Dark Survival\Boris and the Dark Survival_Data\Managed\Assembly-CSharp.dll</HintPath>
     </Reference>
+    <Reference Include="Facepunch.Steamworks.Win64">
+      <HintPath>..\..\Extracted\Facepunch.Steamworks.2.4.1\Facepunch.Steamworks.2.4.1\net46\Facepunch.Steamworks.Win64.dll</HintPath>
+    </Reference>
     <Reference Include="netstandard">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Boris and the Dark Survival\Boris and the Dark Survival_Data\Managed\netstandard.dll</HintPath>
-    </Reference>
-    <Reference Include="Steamworks.NET">
-      <HintPath>..\..\DLLs Projects\Stanalone Steamworks.Net\Windows-x64\Steamworks.NET.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Boris and the Dark Survival\Boris and the Dark Survival_Data\Managed\UnityEngine.UI.dll</HintPath>

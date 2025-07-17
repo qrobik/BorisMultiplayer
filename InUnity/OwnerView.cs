@@ -1,4 +1,5 @@
 ﻿using Steamworks;
+using Steamworks.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,28 +12,35 @@ namespace BorisMultiplayer.InUnity
         private void Awake()
         {
             _text = GetComponent<Text>();
-            Reset();
+            _text.text = SteamLobby.Lobby.Owner.Name;
+
+            SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
         }
 
         private void OnEnable()
         {
-            GameLobby.LobbyDataUpdated += OnLobbyDataUpdated;
+            SteamMatchmaking.OnLobbyDataChanged += OnLobbyDataChanged;
+
+            _text.text = SteamLobby.Lobby.Owner.Name;
         }
 
         private void OnDisable()
         {
-            GameLobby.LobbyDataUpdated += OnLobbyDataUpdated;
+            SteamMatchmaking.OnLobbyDataChanged -= OnLobbyDataChanged;
         }
 
-        private void Reset()
+        private void OnLobbyEntered(Lobby lobby)
         {
-            _text.text = SteamFriends.GetFriendPersonaName(GameLobby.OwnerID);
+            Plugin.Logger.LogInfo("Current user entered lobby... changing name of the owner");
+
+            _text.text = lobby.Owner.Name;
         }
 
-        private void OnLobbyDataUpdated(LobbyDataUpdate_t args)
+        private void OnLobbyDataChanged(Lobby lobby)
         {
-            Plugin.Logger.LogInfo("LobbyDataChanged - ownerView");
-            _text.text = SteamFriends.GetFriendPersonaName(GameLobby.OwnerID);
+            Plugin.Logger.LogInfo("Lobby data changed... changing name of the owner");
+
+            _text.text = lobby.Owner.Name;
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Steamworks;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 namespace BorisMultiplayer.InUnity
@@ -26,25 +25,20 @@ namespace BorisMultiplayer.InUnity
 
         private void OnClick()
         {
-            if (GameLobby.LobbyID.IsValid())
+            if (SteamLobby.Lobby.Id.IsValid)
             {
-                if (SteamMatchmaking.GetNumLobbyMembers(GameLobby.LobbyID) > 1)
-                {
-                    Plugin.Logger.LogInfo("The game starts in multiplayer mode");
-                    PlayMultiplayer();
-                }
-                else
-                {
-                    SteamMatchmaking.LeaveLobby(GameLobby.LobbyID);
-                    Plugin.Logger.LogInfo("The game starts in single player mode");
-                    FindObjectOfType<MainMenu>().Play();
-                }
+                Plugin.Logger.LogInfo("The game is starting in multiplayer mode");
+                PlayMultiplayer();
+            }
+            else
+            {
+                FindObjectOfType<MainMenu>().Play();
             }
         }
 
         private void PlayMultiplayer()
         {
-            GameLobby.AssociateGame();
+            SteamLobby.StartServer();
         }
     }
 }

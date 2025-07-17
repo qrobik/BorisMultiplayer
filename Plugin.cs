@@ -1,10 +1,10 @@
 ﻿using BepInEx;
 using BepInEx.Logging;
-using Steamworks;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine;
 using BorisMultiplayer.InUnity;
+using System;
 
 namespace BorisMultiplayer;
 
@@ -14,6 +14,11 @@ public class Plugin : BaseUnityPlugin
     private const int MainMenuIndex = 1;
 
     public static UIElementComponents UIMenuTemplate { get; private set; }
+
+    internal static OwnerView OwnerView { get; private set; }
+    internal static MembersView MembersView { get; private set; }
+    internal static LeaveLobbyButton LeaveLobbyButton { get; private set; }
+    internal static InviteFriendButton InviteFriendButton { get; private set; }
 
     internal static new ManualLogSource Logger;
 
@@ -27,13 +32,13 @@ public class Plugin : BaseUnityPlugin
         Logger = base.Logger;
         Logger.LogInfo($"{MyPluginInfo.PLUGIN_GUID} is loaded!");
 
-        bool init = SteamAPI.Init();
-        if (init)
+        var steamManagerObject = new GameObject("SteamManager");
+        steamManagerObject.AddComponent<SteamSetupper>();
+
+        if (SteamSetupper.Initialized)
         {
             SceneManager.activeSceneChanged += SceneChanged;
         }
-
-        Logger.LogInfo("Init: " + init);
     }
 
     private void SceneChanged(Scene lastScene, Scene newScene)
@@ -125,7 +130,7 @@ public class Plugin : BaseUnityPlugin
         inviteFriend.GetComponent<Text>().fontSize = 35;
         RectTransform ifRect = inviteFriend.transform as RectTransform;
         ifRect.SetSize(new Vector2(300f, 50f));
-        inviteFriend.gameObject.AddComponent<InviteFriendButton>();
+        InviteFriendButton = inviteFriend.gameObject.AddComponent<InviteFriendButton>();
 
         Button leave = menu.Find("NO").GetComponent<Button>();
         leave.gameObject.name = "Leave";
@@ -133,7 +138,7 @@ public class Plugin : BaseUnityPlugin
         leaveText.fontSize = 35;
         RectTransform leaveRect = leave.transform as RectTransform;
         leaveRect.SetSize(new Vector2(160f, 50f));
-        leave.gameObject.AddComponent<LeaveLobbyButton>();
+        LeaveLobbyButton = leave.gameObject.AddComponent<LeaveLobbyButton>();
 
         inviteFriend.onClick.m_PersistentCalls.Clear();
         leave.onClick.m_PersistentCalls.Clear();
@@ -178,9 +183,6 @@ public class Plugin : BaseUnityPlugin
         membersUIEC.Text.alignment = TextAnchor.UpperCenter;
         membersUIEC.Text.color = Color.white;
 
-        ownerUIEC.GameObject.AddComponent<OwnerView>();
-        membersUIEC.GameObject.AddComponent<MembersView>();
-
         GameObject separationLine = new("SeparationLine");
         RectTransform slRect = separationLine.AddComponent<RectTransform>();
         slRect.SetSize(new Vector2(500f, 5f));
@@ -203,6 +205,10 @@ public class Plugin : BaseUnityPlugin
 
         closeUIEC.Button.onClick.AddListener(CloseMenu);
         OpenMenuUIEC.Button.onClick.AddListener(OpenMenu);
+
+        OwnerView = ownerUIEC.GameObject.AddComponent<OwnerView>();
+        MembersView = membersUIEC.GameObject.AddComponent<MembersView>();
+
         void OpenMenu()
         {
             multiplayerMenu.gameObject.SetActive(true);
@@ -217,6 +223,11 @@ public class Plugin : BaseUnityPlugin
         }
 
         Logger.LogInfo("The plugin objects have been successfully installed");
+    }
+
+    public static void Log(string msg)
+    {
+        Logger.LogInfo(msg);
     }
 
     private UIElementComponents InstantiateNewUI(string name, Transform parent, Vector2 size, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, bool needButton, bool needNav = false, UINAVObject up = null, UINAVObject down = null)

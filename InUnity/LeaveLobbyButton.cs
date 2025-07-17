@@ -1,4 +1,5 @@
 ﻿using Steamworks;
+using Steamworks.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +15,8 @@ namespace BorisMultiplayer.InUnity
 
             _button = GetComponent<Button>();
 
-            GameLobby.LobbyEntered += OnLobbyEntered;
-            GameLobby.OnLobbyLastMemberLeft += Disable;
+            SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
+            SteamLobby.LobbyLeave += Disable;
 
             Disable();
         }
@@ -32,10 +33,10 @@ namespace BorisMultiplayer.InUnity
 
         private void LeaveLobby()
         {
-            SteamMatchmaking.LeaveLobby(GameLobby.LobbyID);
+            SteamLobby.Lobby.Leave();
         }
 
-        private void OnLobbyEntered(LobbyEnter_t args)
+        private void OnLobbyEntered(Lobby lobby)
         {
             Enable();
         }
@@ -43,13 +44,11 @@ namespace BorisMultiplayer.InUnity
         private void Enable()
         {
             gameObject.SetActive(true);
-            _button.targetGraphic.color = UINAVManager.Instance.SelectedColor;
         }
 
         private void Disable()
         {
             gameObject.SetActive(false);
-            _button.targetGraphic.color = UINAVManager.Instance.DeselectedColor;
         }
     }
 }
