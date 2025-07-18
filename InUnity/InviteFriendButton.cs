@@ -27,7 +27,7 @@ namespace BorisMultiplayer.InUnity
         private void OnEnable()
         {
             _button.onClick.AddListener(OnClick);
-            if (SteamLobby.IsCreated)
+            if (SteamLobby.IsValid)
             {
                 _text.text = "Invite Friend";
             }
@@ -47,7 +47,7 @@ namespace BorisMultiplayer.InUnity
 
         private void OnClick()
         {
-            if (SteamLobby.IsCreated)
+            if (SteamLobby.IsValid)
             {
                 InviteFriend();
             }
@@ -55,8 +55,8 @@ namespace BorisMultiplayer.InUnity
             {
                 SetMPUIEnabled(false);
 
-                SteamLobby.Create(Game.MaxLobbyMembers);
-                if (SteamLobby.IsCreated)
+                SteamLobby.Create(Settings.MaxLobbyMembers);
+                if (SteamLobby.IsValid)
                 {
                     InviteFriend();
                     SetMPUIEnabled(true);

@@ -32,11 +32,13 @@ public class Plugin : BaseUnityPlugin
         Logger = base.Logger;
         Logger.LogInfo($"{MyPluginInfo.PLUGIN_GUID} is loaded!");
 
-        var steamManagerObject = new GameObject("SteamManager");
+        var steamManagerObject = new GameObject("SteamSetupper");
         steamManagerObject.AddComponent<SteamSetupper>();
 
         if (SteamSetupper.Initialized)
         {
+            SteamLobby.Initialize();
+
             SceneManager.activeSceneChanged += SceneChanged;
         }
     }

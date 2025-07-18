@@ -90,7 +90,7 @@ public class SteamSetupper : MonoBehaviour
 			// Once you get a Steam AppID assigned by Valve, you need to replace AppId_t.Invalid with it and
 			// remove steam_appid.txt from the game depot. eg: "(AppId_t)480" or "new AppId_t(480)".
 			// See the Valve documentation for more information: https://partner.steamgames.com/doc/sdk/api#initialization_and_shutdown
-			if (SteamClient.RestartAppIfNecessary(Game.AppId)) {
+			if (SteamClient.RestartAppIfNecessary(Settings.AppId)) {
 				Debug.Log("[Steamworks.NET] Shutting down because RestartAppIfNecessary returned true. Steam will restart the application.");
 
 				Application.Quit();
@@ -113,7 +113,7 @@ public class SteamSetupper : MonoBehaviour
 		// [*] Your App ID is not completely set up, i.e. in Release State: Unavailable, or it's missing default packages.
 		// Valve's documentation for this is located here:
 		// https://partner.steamgames.com/doc/sdk/api#initialization_and_shutdown
-		SteamClient.Init(Game.AppId);
+		SteamClient.Init(Settings.AppId);
 		m_bInitialized = SteamClient.IsValid;
 		if (!m_bInitialized) {
 			Debug.LogError("[Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", this);
@@ -135,13 +135,13 @@ public class SteamSetupper : MonoBehaviour
             Debug.LogError(e.StackTrace);
         };
 
-		SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
+		//SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
     }
 
-	private void OnLobbyEntered(Lobby lobby)
-	{
-		SteamLobby.Initialize();
-	}
+	//private void OnLobbyEntered(Lobby lobby)
+	//{
+	//	SteamLobby.Initialize();
+	//}
 
 	// This should only ever get called on first load and after an Assembly reload, You should never Disable the Steamworks Manager yourself.
 	protected virtual void OnEnable() {

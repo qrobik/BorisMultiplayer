@@ -1,6 +1,6 @@
 ﻿namespace BorisMultiplayer
 {
-    public static class Game
+    public static class Settings
     {
         public const uint AppId = 1236990;
 

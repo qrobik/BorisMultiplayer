@@ -8,11 +8,12 @@ namespace BorisMultiplayer
     {
         public static event Action LobbyBeingCreated;
         public static event Action LobbySuccessfullyCreated;
+
         public static event Action LobbyLeave;
 
         public static Lobby Lobby { get; private set; }
 
-        public static bool IsCreated => Lobby.Id.IsValid;
+        public static bool IsValid => Lobby.Id.IsValid;
         public static bool IsBeingCreated {  get; private set; }
 
         public static void Initialize()
@@ -44,7 +45,11 @@ namespace BorisMultiplayer
 
         public static void Create(int maxMembers)
         {
-            if (_isInitialized)
+            if (IsValid)
+            {
+                Plugin.Log("Lobby is already created");
+            }
+            else if (_isInitialized)
             {
                 if (IsBeingCreated)
                 {
@@ -60,6 +65,12 @@ namespace BorisMultiplayer
             else
             {
                 Initialize();
+
+                Plugin.Log("Creating lobby");
+
+                SteamMatchmaking.CreateLobbyAsync(maxMembers);
+
+                IsBeingCreated = true;
             }
         }
 
@@ -120,7 +131,7 @@ namespace BorisMultiplayer
             Plugin.Logger.LogInfo(friend.Name + " has left from the lobby");
             if (friend.IsMe)
             {
-                Plugin.Logger.LogInfo("Current user has left the lobby");
+                Plugin.Logger.LogInfo("Current user has left from the lobby");
                 LobbyLeave?.Invoke();
 
                 Lobby = new Lobby();
