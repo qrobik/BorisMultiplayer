@@ -56,15 +56,7 @@ namespace BorisMultiplayer.InUnity
                 SetMPUIEnabled(false);
 
                 SteamLobby.Create(Settings.MaxLobbyMembers);
-                if (SteamLobby.IsValid)
-                {
-                    InviteFriend();
-                    SetMPUIEnabled(true);
-                }
-                else
-                {
-                    WaitForLobbyCreation();
-                }
+                WaitForLobbyCreation();
             }
         }
 
@@ -77,6 +69,8 @@ namespace BorisMultiplayer.InUnity
             {
                 _text.text = "Invite Friend";
                 _tryingToInvite = false;
+
+                SetMPUIEnabled(true);
             }));
         }
 
