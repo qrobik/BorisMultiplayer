@@ -93,12 +93,6 @@ namespace BorisMultiplayer
             }
         }
 
-        private static void OnLobbyInvite(Friend friend, Lobby lobby)
-        {
-            Plugin.Logger.LogInfo("The user has invited to lobby");
-            SteamMatchmaking.JoinLobbyAsync(lobby.Id);
-        }
-
         private static void OnGameLobbyJoinRequested(Lobby lobby, SteamId steamId)
         {
             Plugin.Logger.LogInfo("Request to join the lobby");
