@@ -9,6 +9,7 @@ namespace BorisMultiplayer
         public static event Action LobbyBeingCreated;
         public static event Action LobbySuccessfullyCreated;
 
+        //invoked, when current user left lobby
         public static event Action LobbyLeave;
 
         public static Lobby Lobby { get; private set; }
