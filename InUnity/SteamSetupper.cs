@@ -8,29 +8,17 @@
 using UnityEngine;
 using Steamworks;
 using BorisMultiplayer;
-using System;
-using Steamworks.Data;
 
 //
 // The SteamManager provides a base implementation of Steamworks.NET on which you can build upon.
 // It handles the basics of starting up and shutting down the SteamAPI for use.
 //
-[DisallowMultipleComponent]
 public class SteamSetupper : MonoBehaviour
 {
 	protected static bool s_EverInitialized = false;
 
 	protected static SteamSetupper s_instance;
-	protected static SteamSetupper Instance {
-		get {
-			if (s_instance == null) {
-				return new GameObject("SteamSetupper").AddComponent<SteamSetupper>();
-			}
-			else {
-				return s_instance;
-			}
-		}
-	}
+    protected static SteamSetupper Instance => s_instance ?? new GameObject("SteamSettuper").AddComponent<SteamSetupper>();
 
 	protected bool m_bInitialized = false;
 	public static bool Initialized {
@@ -38,6 +26,8 @@ public class SteamSetupper : MonoBehaviour
 			return Instance.m_bInitialized;
 		}
 	}
+
+	private static bool _doDebug = false;
 
 	//[AOT.MonoPInvokeCallback(typeof()]
 	//protected static void SteamAPIDebugTextHook(int nSeverity, System.Text.StringBuilder pchDebugText) {
@@ -123,19 +113,22 @@ public class SteamSetupper : MonoBehaviour
 
 		s_EverInitialized = true;
 
-        Dispatch.OnDebugCallback = (type, str, server) =>
+        if (_doDebug)
         {
-            Debug.Log($"[Callback {type} {(server ? "server" : "client")}]");
-            Debug.Log(str);
-            Debug.Log($"");
-        };
-        Dispatch.OnException = (e) =>
-        {
-            Debug.LogError(e.Message);
-            Debug.LogError(e.StackTrace);
-        };
+            Dispatch.OnDebugCallback = (type, str, server) =>
+            {
+                Debug.Log($"[Callback {type} {(server ? "server" : "client")}]");
+                Debug.Log(str);
+                Debug.Log($"");
+            };
+            Dispatch.OnException = (e) =>
+            {
+                Debug.LogError(e.Message);
+                Debug.LogError(e.StackTrace);
+            };
+        }
 
-		//SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
+        //SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
     }
 
 	//private void OnLobbyEntered(Lobby lobby)
@@ -175,6 +168,7 @@ public class SteamSetupper : MonoBehaviour
 			return;
 		}
 
+		Debug.Log("[Steamworks] Shutting down SteamClient");
 		SteamClient.Shutdown();
 	}
 

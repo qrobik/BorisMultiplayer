@@ -33,6 +33,7 @@ namespace BorisMultiplayer.InUnity
 
         private void LeaveLobby()
         {
+            Plugin.Log(nameof(LeaveLobbyButton) + " clicked");
             SteamLobby.Lobby.Leave();
         }
 

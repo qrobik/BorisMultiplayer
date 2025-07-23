@@ -15,7 +15,14 @@ namespace BorisMultiplayer
         public static Lobby Lobby { get; private set; }
 
         public static bool IsValid => Lobby.Id.IsValid;
-        public static bool IsBeingCreated {  get; private set; }
+        public static bool IsBeingCreated { get; private set; }
+
+        public static bool IsConnectedWithServer { get; private set; }
+        public static uint ServerIP { get; private set; }
+        public static ushort ServerPort { get; private set; }
+        public static SteamId ServerID { get; private set; }
+
+        private static bool _isInitialized;
 
         public static void Initialize()
         {
@@ -34,7 +41,7 @@ namespace BorisMultiplayer
                 SteamMatchmaking.OnLobbyMemberLeave += OnLobbyMemberLeave;
                 SteamMatchmaking.OnLobbyMemberDisconnected += OnLobbyMemberDisconnected;
                 SteamMatchmaking.OnLobbyGameCreated += OnLobbyGameCreated;
-                SteamMatchmaking.OnLobbyInvite += OnLobbyInvite;
+                //SteamMatchmaking.OnLobbyInvite += OnLobbyInvite;
 
                 SteamFriends.OnGameLobbyJoinRequested += OnGameLobbyJoinRequested;
 
@@ -74,8 +81,6 @@ namespace BorisMultiplayer
                 IsBeingCreated = true;
             }
         }
-
-        private static bool _isInitialized;
 
         private static void OnCreated(Result result, Lobby lobby)
         {
@@ -135,17 +140,12 @@ namespace BorisMultiplayer
 
         private static void OnLobbyGameCreated(Lobby lobby, uint ip, ushort port, SteamId id)
         {
-            Plugin.Log($"The game has associated with the lobby, lobbyId: {lobby.Id}; ip: {ip}; port: {port}; gameId: {id}");
-        }
+            Plugin.Log($"The game has associated with the lobby, lobbyId: {lobby.Id}; ip: {ip}; port: {port}; steamId: {id}");
 
-        internal static void StartServer()
-        {
-
-        }
-
-        private static void Deinitialize()
-        {
-
+            IsConnectedWithServer = true;
+            ServerIP = ip;
+            ServerPort = port;
+            ServerID = id;
         }
     }
 }

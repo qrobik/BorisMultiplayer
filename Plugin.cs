@@ -5,6 +5,9 @@ using UnityEngine.UI;
 using UnityEngine;
 using BorisMultiplayer.InUnity;
 using System;
+using System.Diagnostics;
+using HarmonyLib;
+using System.Reflection;
 
 namespace BorisMultiplayer;
 
@@ -27,13 +30,34 @@ public class Plugin : BaseUnityPlugin
     private RectTransform Play;
     private RectTransform InviteFriend;
 
+    public static void Log(string msg)
+    {
+        Logger.LogInfo(FormatStringForLog(msg));
+    }
+
+    public static void Warn(string msg)
+    {
+        Logger.LogWarning(FormatStringForLog(msg));
+    }
+
+    public static void Error(string msg)
+    {
+        Logger.LogError(FormatStringForLog(msg));
+    }
+
+    private static string FormatStringForLog(string msg) => "[" + DateTime.UtcNow.TimeOfDay + "]" + msg;
+
     private void Awake()
     {
         Logger = base.Logger;
-        Logger.LogInfo($"{MyPluginInfo.PLUGIN_GUID} is loaded!");
+        Log($"{MyPluginInfo.PLUGIN_GUID} is loaded!");
 
-        var steamManagerObject = new GameObject("SteamSetupper");
-        steamManagerObject.AddComponent<SteamSetupper>();
+        foreach (var name in typeof(Plugin).Assembly.GetManifestResourceNames())
+        {
+            Log(name);
+        }
+
+        //Patcher.Patch();
 
         if (SteamSetupper.Initialized)
         {
@@ -45,7 +69,7 @@ public class Plugin : BaseUnityPlugin
 
     private void SceneChanged(Scene lastScene, Scene newScene)
     {
-        Logger.LogInfo($"Scene ({newScene.name}, {newScene.buildIndex}, '{newScene.path}') is loaded");
+        Log($"Scene ({newScene.name}, {newScene.buildIndex}, '{newScene.path}') is loaded");
 
         if (newScene.buildIndex == MainMenuIndex)
         {
@@ -76,161 +100,193 @@ public class Plugin : BaseUnityPlugin
 
                 Play.gameObject.AddComponent<PlayButton>();
 
-                CreatePluginObjects();
+                LoadPluginObjects();
             }
         }
     }
 
-    private void CreatePluginObjects()
+    private void LoadPluginObjects()
     {
-        AudioSource sfxMenuClick = GameObject.Find("MainMenu").GetComponent<AudioSource>();
-        Font arialFont = Canvas.Find("Copyright").GetComponent<Text>().font;
-
-        Canvas menuCanvas = GameObject.Find("MenuCanvas").GetComponent<Canvas>();
-        Transform optionsWindow = menuCanvas.transform.Find("OptionsWindow");
-        Transform quitMenu = menuCanvas.transform.Find("QuitMenu");
-        RectTransform quit = quitMenu.Find("Quit") as RectTransform;
-
-        Logger.LogInfo("The necessary plugin objects have been found");
-
-        UIElementComponents OpenMenuUIEC = InstantiateNewUI("MULTIPLAYER", Menu,
-            new Vector2(200f, Play.rect.size.y),
-            Play.anchorMin, Play.anchorMax, Play.anchoredPosition + new Vector2(0f, 45.1f),
-            true, true, GameObject.Find("QUIT").GetComponent<UINAVObject>(), Play.GetComponent<UINAVObject>());
-
-        OpenMenuUIEC.RectTransform.pivot = Play.pivot;
-
-        OpenMenuUIEC.Text.text = "MULTIPLAYER";
-
-        Transform multiplayerMenu = Instantiate(quitMenu, menuCanvas.transform);
-        multiplayerMenu.gameObject.name = "MultiplayerMenu";
-        CloseMenu();
-
-        Destroy(multiplayerMenu.GetComponent<QuitGame>());
-
-        RectTransform menu = multiplayerMenu.transform.Find("Quit") as RectTransform;
-        menu.gameObject.name = "Menu";
-        menu.anchoredPosition = Vector2.zero;
-        menu.pivot = Vector2.one * 0.5f;
-        menu.anchorMin = Vector2.one * 0.5f;
-        menu.anchorMax = Vector2.one * 0.5f;
-        menu.GetComponent<VerticalLayoutGroup>().childForceExpandHeight = true;
-        menu.GetComponent<Image>().preserveAspect = false;
-        var menuFitter = menu.GetComponent<ContentSizeFitter>();
-        menuFitter.horizontalFit = ContentSizeFitter.FitMode.MinSize;
-        menuFitter.verticalFit = ContentSizeFitter.FitMode.MinSize;
-
-        RectTransform menuTitle = menu.Find("Title") as RectTransform;
-        menuTitle.SetSize(new Vector2(550f, 55f));
-        Text menuTitleText = menuTitle.GetComponent<Text>();
-        menuTitleText.text = "MULTIPLAYER MENU";
-        menuTitleText.alignment = TextAnchor.MiddleCenter;
-        menuTitleText.fontSize = 50;
-
-        Button inviteFriend = menu.Find("YES").GetComponent<Button>();
-        inviteFriend.gameObject.name = "InviteFriend";
-        inviteFriend.GetComponent<Text>().fontSize = 35;
-        RectTransform ifRect = inviteFriend.transform as RectTransform;
-        ifRect.SetSize(new Vector2(300f, 50f));
-        InviteFriendButton = inviteFriend.gameObject.AddComponent<InviteFriendButton>();
-
-        Button leave = menu.Find("NO").GetComponent<Button>();
-        leave.gameObject.name = "Leave";
-        Text leaveText = leave.GetComponent<Text>();
-        leaveText.fontSize = 35;
-        RectTransform leaveRect = leave.transform as RectTransform;
-        leaveRect.SetSize(new Vector2(160f, 50f));
-        LeaveLobbyButton = leave.gameObject.AddComponent<LeaveLobbyButton>();
-
-        inviteFriend.onClick.m_PersistentCalls.Clear();
-        leave.onClick.m_PersistentCalls.Clear();
-        inviteFriend.onClick.AddListener(PlayOneShot);
-        leave.onClick.AddListener(PlayOneShot);
-
-        UINAVObject ifNav = inviteFriend.GetComponent<UINAVObject>();
-        UINAVObject leaveNav = leave.GetComponent<UINAVObject>();
-
-        ifNav.Up = leaveNav;
-        leaveNav.Down = ifNav;
-
-        UIElementComponents ownerTitleUIEC = InstantiateNewUI("OwnerTitle", menu,
-            new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
-
-        ownerTitleUIEC.Text.text = "OWNER: ";
-        ownerTitleUIEC.Text.fontSize = 40;
-        ownerTitleUIEC.Text.alignment = TextAnchor.MiddleCenter;
-        ownerTitleUIEC.Text.color = UINAVManager.Instance.SelectedColor;
-
-        UIElementComponents ownerUIEC = InstantiateNewUI("Owner", menu,
-            new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
-
-        ownerUIEC.Text.fontSize = 30;
-        ownerUIEC.Text.font = arialFont;
-        ownerUIEC.Text.alignment = TextAnchor.UpperCenter;
-        ownerUIEC.Text.color = Color.white;
-
-        UIElementComponents membersTitleUIEC = InstantiateNewUI("MembersTitle", menu,
-            new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
-
-        membersTitleUIEC.Text.text = "MEMBERS: ";
-        membersTitleUIEC.Text.fontSize = 40;
-        membersTitleUIEC.Text.alignment = TextAnchor.MiddleCenter;
-        membersTitleUIEC.Text.color = UINAVManager.Instance.SelectedColor;
-
-        UIElementComponents membersUIEC = InstantiateNewUI("Members", menu,
-            new Vector2(490f, 170f), Vector2.zero, Vector2.zero, Vector2.zero, false);
-
-        membersUIEC.Text.fontSize = 30;
-        membersUIEC.Text.font = arialFont;
-        membersUIEC.Text.alignment = TextAnchor.UpperCenter;
-        membersUIEC.Text.color = Color.white;
-
-        GameObject separationLine = new("SeparationLine");
-        RectTransform slRect = separationLine.AddComponent<RectTransform>();
-        slRect.SetSize(new Vector2(500f, 5f));
-        Image slImage = separationLine.AddComponent<Image>();
-        slImage.color = new Color(1f, 0.6667f, 0.094117f, 1f);
-        slRect.SetParent(menu, true);
-
-        leaveRect.SetParent(null, true);
-        ifRect.SetParent(null, true);
-        leaveRect.SetParent(menu, true);
-        ifRect.SetParent(menu, true);
-
-        UIElementComponents closeUIEC = InstantiateNewUI("CLOSE", menu,
-            new Vector2(160f, 65f), Vector2.zero, Vector2.zero, Vector2.zero,
-            true, true, ifNav, leaveNav);
-
-        closeUIEC.Text.fontSize = 40;
-        closeUIEC.Text.text = "CLOSE";
-        closeUIEC.Text.alignment = TextAnchor.MiddleCenter;
-
-        closeUIEC.Button.onClick.AddListener(CloseMenu);
-        OpenMenuUIEC.Button.onClick.AddListener(OpenMenu);
-
-        OwnerView = ownerUIEC.GameObject.AddComponent<OwnerView>();
-        MembersView = membersUIEC.GameObject.AddComponent<MembersView>();
-
-        void OpenMenu()
-        {
-            multiplayerMenu.gameObject.SetActive(true);
-        }
-        void CloseMenu()
-        {
-            multiplayerMenu.gameObject.SetActive(false);
-        }
-        void PlayOneShot()
-        {
-            sfxMenuClick.PlayOneShot(sfxMenuClick.clip);
-        }
-
-        Logger.LogInfo("The plugin objects have been successfully installed");
+        //GameObject multiplayerCanvasGO = Instantiate(Resources.MultiplayerCanvas);
+        
     }
 
-    public static void Log(string msg)
-    {
-        Logger.LogInfo(msg);
-    }
+    //private static class Patcher
+    //{
+    //    public static void Patch()
+    //    {
+    //        var patcher = typeof(Patcher);
+
+    //        var harmony = new Harmony("com.boris.patch");
+    //        var exPostfix = patcher.GetMethod(nameof(ExceptionPostfix));
+    //        harmony.Patch(typeof(Exception).GetMethod("ToString", BindingFlags.Instance), postfix: new HarmonyMethod(exPostfix));
+    //    }
+
+    //    private static void ExceptionPostfix()
+    //    {
+    //        Console.WriteLine("Line: " + new StackTrace().GetFrame(1).GetFileLineNumber());
+    //    }
+    //}
+
+    //private void CreatePluginObjects()
+    //{
+    //    AudioSource sfxMenuClick = GameObject.Find("MainMenu").GetComponent<AudioSource>();
+    //    Font arialFont = Canvas.Find("Copyright").GetComponent<Text>().font;
+
+    //    Canvas menuCanvas = GameObject.Find("MenuCanvas").GetComponent<Canvas>();
+    //    CanvasScaler menuCs = menuCanvas.GetComponent<CanvasScaler>();
+    //    Transform optionsWindow = menuCanvas.transform.Find("OptionsWindow");
+    //    Transform quitMenu = menuCanvas.transform.Find("QuitMenu");
+    //    RectTransform quit = quitMenu.Find("Quit") as RectTransform;
+
+    //    Logger.LogInfo("The necessary plugin objects have been found");
+
+    //    UIElementComponents OpenMenuButtonUIEC = InstantiateNewUI("MULTIPLAYER", Menu,
+    //        new Vector2(200f, Play.rect.size.y),
+    //        Play.anchorMin, Play.anchorMax, Play.anchoredPosition + new Vector2(0f, 45.1f),
+    //        true, true, GameObject.Find("QUIT").GetComponent<UINAVObject>(), Play.GetComponent<UINAVObject>());
+
+    //    OpenMenuButtonUIEC.RectTransform.pivot = Play.pivot;
+
+    //    OpenMenuButtonUIEC.Text.text = "MULTIPLAYER";
+
+    //    GameObject multiplayerCanvasGO = new GameObject("MultiplayerCanvas");
+    //    Canvas multiplayerCanvas = multiplayerCanvasGO.AddComponent<Canvas>();
+    //    multiplayerCanvas.renderMode = RenderMode.ScreenSpaceOverlay; 
+
+    //    CanvasScaler multiplayerCanvasScaler = multiplayerCanvasGO.AddComponent<CanvasScaler>();
+    //    multiplayerCanvasScaler.matchWidthOrHeight = ;
+    //    multiplayerCanvasScaler.
+
+    //    multiplayerCanvasGO.AddComponent<GraphicRaycaster>();
+
+    //    multiplayerCanvasGO.AddComponent<MultiplayerMenuCanvas>();
+
+    //    Transform multiplayerMenu = Instantiate(quitMenu, multiplayerCanvasGO.transform);
+    //    multiplayerMenu.gameObject.name = "MultiplayerMenu";
+    //    CloseMenu();
+
+    //    Destroy(multiplayerMenu.GetComponent<QuitGame>());
+
+    //    RectTransform menu = multiplayerMenu.transform.Find("Quit") as RectTransform;
+    //    menu.gameObject.name = "Menu";
+    //    menu.anchoredPosition = Vector2.zero;
+    //    menu.pivot = Vector2.one * 0.5f;
+    //    menu.anchorMin = Vector2.one * 0.5f;
+    //    menu.anchorMax = Vector2.one * 0.5f;
+    //    menu.GetComponent<VerticalLayoutGroup>().childForceExpandHeight = true;
+    //    menu.GetComponent<Image>().preserveAspect = false;
+    //    var menuFitter = menu.GetComponent<ContentSizeFitter>();
+    //    menuFitter.horizontalFit = ContentSizeFitter.FitMode.MinSize;
+    //    menuFitter.verticalFit = ContentSizeFitter.FitMode.MinSize;
+
+    //    RectTransform menuTitle = menu.Find("Title") as RectTransform;
+    //    menuTitle.SetSize(new Vector2(550f, 55f));
+    //    Text menuTitleText = menuTitle.GetComponent<Text>();
+    //    menuTitleText.text = "MULTIPLAYER MENU";
+    //    menuTitleText.alignment = TextAnchor.MiddleCenter;
+    //    menuTitleText.fontSize = 50;
+
+    //    Button inviteFriend = menu.Find("YES").GetComponent<Button>();
+    //    inviteFriend.gameObject.name = "InviteFriend";
+    //    inviteFriend.GetComponent<Text>().fontSize = 35;
+    //    RectTransform ifRect = inviteFriend.transform as RectTransform;
+    //    ifRect.SetSize(new Vector2(300f, 50f));
+    //    InviteFriendButton = inviteFriend.gameObject.AddComponent<InviteFriendButton>();
+
+    //    Button leave = menu.Find("NO").GetComponent<Button>();
+    //    leave.gameObject.name = "Leave";
+    //    Text leaveText = leave.GetComponent<Text>();
+    //    leaveText.fontSize = 35;
+    //    RectTransform leaveRect = leave.transform as RectTransform;
+    //    leaveRect.SetSize(new Vector2(160f, 50f));
+    //    LeaveLobbyButton = leave.gameObject.AddComponent<LeaveLobbyButton>();
+
+    //    inviteFriend.onClick.m_PersistentCalls.Clear();
+    //    leave.onClick.m_PersistentCalls.Clear();
+    //    inviteFriend.onClick.AddListener(PlayOneShot);
+    //    leave.onClick.AddListener(PlayOneShot);
+
+    //    UINAVObject ifNav = inviteFriend.GetComponent<UINAVObject>();
+    //    UINAVObject leaveNav = leave.GetComponent<UINAVObject>();
+
+    //    ifNav.Up = leaveNav;
+    //    leaveNav.Down = ifNav;
+
+    //    UIElementComponents ownerTitleUIEC = InstantiateNewUI("OwnerTitle", menu,
+    //        new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
+
+    //    ownerTitleUIEC.Text.text = "OWNER: ";
+    //    ownerTitleUIEC.Text.fontSize = 40;
+    //    ownerTitleUIEC.Text.alignment = TextAnchor.MiddleCenter;
+    //    ownerTitleUIEC.Text.color = UINAVManager.Instance.SelectedColor;
+
+    //    UIElementComponents ownerUIEC = InstantiateNewUI("Owner", menu,
+    //        new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
+
+    //    ownerUIEC.Text.fontSize = 30;
+    //    ownerUIEC.Text.font = arialFont;
+    //    ownerUIEC.Text.alignment = TextAnchor.UpperCenter;
+    //    ownerUIEC.Text.color = Color.white;
+        
+
+    //    UIElementComponents membersTitleUIEC = InstantiateNewUI("MembersTitle", menu,
+    //        new Vector2(170f, 40f), Vector2.zero, Vector2.zero, Vector2.zero, false);
+
+    //    membersTitleUIEC.Text.text = "MEMBERS: ";
+    //    membersTitleUIEC.Text.fontSize = 40;
+    //    membersTitleUIEC.Text.alignment = TextAnchor.MiddleCenter;
+    //    membersTitleUIEC.Text.color = UINAVManager.Instance.SelectedColor;
+
+    //    UIElementComponents membersUIEC = InstantiateNewUI("Members", menu,
+    //        new Vector2(490f, 170f), Vector2.zero, Vector2.zero, Vector2.zero, false);
+
+    //    membersUIEC.Text.fontSize = 30;
+    //    membersUIEC.Text.font = arialFont;
+    //    membersUIEC.Text.alignment = TextAnchor.UpperCenter;
+    //    membersUIEC.Text.color = Color.white;
+
+    //    GameObject separationLine = new("SeparationLine");
+    //    RectTransform slRect = separationLine.AddComponent<RectTransform>();
+    //    slRect.SetSize(new Vector2(500f, 5f));
+    //    Image slImage = separationLine.AddComponent<Image>();
+    //    slImage.color = new Color(1f, 0.6667f, 0.094117f, 1f);
+    //    slRect.SetParent(menu, true);
+
+    //    leaveRect.SetParent(null, true);
+    //    ifRect.SetParent(null, true);
+    //    leaveRect.SetParent(menu, true);
+    //    ifRect.SetParent(menu, true);
+
+    //    UIElementComponents closeUIEC = InstantiateNewUI("CLOSE", menu,
+    //        new Vector2(160f, 65f), Vector2.zero, Vector2.zero, Vector2.zero,
+    //        true, true, ifNav, leaveNav);
+
+    //    closeUIEC.Text.fontSize = 40;
+    //    closeUIEC.Text.text = "CLOSE";
+    //    closeUIEC.Text.alignment = TextAnchor.MiddleCenter;
+
+    //    closeUIEC.Button.onClick.AddListener(CloseMenu);
+    //    OpenMenuButtonUIEC.Button.onClick.AddListener(OpenMenu);
+
+    //    OwnerView = ownerUIEC.GameObject.AddComponent<OwnerView>();
+    //    MembersView = membersUIEC.GameObject.AddComponent<MembersView>();
+
+    //    void OpenMenu()
+    //    {
+    //        multiplayerMenu.gameObject.SetActive(true);
+    //    }
+    //    void CloseMenu()
+    //    {
+    //        multiplayerMenu.gameObject.SetActive(false);
+    //    }
+    //    void PlayOneShot()
+    //    {
+    //        sfxMenuClick.PlayOneShot(sfxMenuClick.clip);
+    //    }
+
+    //    Logger.LogInfo("The plugin objects have been successfully installed");
+    //}
 
     private UIElementComponents InstantiateNewUI(string name, Transform parent, Vector2 size, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, bool needButton, bool needNav = false, UINAVObject up = null, UINAVObject down = null)
     {

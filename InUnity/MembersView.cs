@@ -44,7 +44,7 @@ namespace BorisMultiplayer.InUnity
 
         private void UpdateMembers(Lobby lobby)
         {
-            Debug.Log("Updating the names of members");
+            Plugin.Log("Updating the names of members");
 
             _text.text = string.Empty;
 
@@ -53,7 +53,14 @@ namespace BorisMultiplayer.InUnity
                 _text.text += item.Name + ", ";
             }
 
-            _text.text = _text.text.Remove(_text.text.Length - 2);
+            if (_text.text.Length == 0)
+            {
+                _text.text = "...";
+            }
+            else
+            {
+                _text.text = _text.text.Remove(_text.text.Length - 2);
+            }
         }
 
         private void OnLobbyEntered(Lobby lobby)

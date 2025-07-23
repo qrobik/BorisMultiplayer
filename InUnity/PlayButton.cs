@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using BorisMultiplayer.Network;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace BorisMultiplayer.InUnity
@@ -25,9 +26,9 @@ namespace BorisMultiplayer.InUnity
 
         private void OnClick()
         {
-            if (SteamLobby.Lobby.Id.IsValid)
+            if (SteamLobby.IsValid)
             {
-                Plugin.Logger.LogInfo("The game is starting in multiplayer mode");
+                Plugin.Log("The game is starting in multiplayer mode");
                 PlayMultiplayer();
             }
             else
@@ -38,7 +39,7 @@ namespace BorisMultiplayer.InUnity
 
         private void PlayMultiplayer()
         {
-            SteamLobby.StartServer();
+            Server.Create();
         }
     }
 }
