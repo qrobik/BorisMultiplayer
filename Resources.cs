@@ -5,13 +5,12 @@ namespace BorisMultiplayer
 {
     public static class Resources
     {
-        public static GameObject MultiplayerCanvas => LoadResourceBundleFromMemory("BorisMultiplayer.MultiplayerCanvas.prefab").LoadAsset("MultiplayerCanvas") as GameObject ?? throw new System.Exception("LoadUnityAssetFromMemory returned null!");
+        private static GameObject _multiplayerCanvas;
+        public static GameObject MultiplayerCanvas => _multiplayerCanvas ? _multiplayerCanvas : _multiplayerCanvas = LoadResourceBundleFromMemory("BorisMultiplayer.mp").LoadAsset("MultiplayerCanvas") as GameObject;
 
+        //private static bool _everUsed;
 
-        private static AssetBundle LoadResourceBundleFromMemory(string bundle)
-        {
-            return AssetBundle.LoadFromMemory(GetResourceBytes(bundle));
-        }
+        private static AssetBundle LoadResourceBundleFromMemory(string bundle) => AssetBundle.LoadFromMemory(GetResourceBytes(bundle));
         private static byte[] GetResourceBytes(string name)
         {
             byte[] buffer;

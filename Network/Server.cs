@@ -9,17 +9,18 @@ namespace BorisMultiplayer.Network
     {
         private static Server Instance;
 
-        private NetAddress[] _clients;
+        private SteamId[] _clients;
 
-        private IMessageSender _sender;
-        private IMessageReceiver _receiver;
+        //private IMessageSender _sender;
+        //private IMessageHandler _handler;
+        //private IMessageReceiver _receiver;
 
-        public static void Create(IMessageSender sender, IMessageReceiver receiver)
+        public static void Create()
         {
-            SteamNetworkingSockets.ConnectRelay()
+            ;
         }
 
-        private Server(IEnumerable<NetAddress> clients)
+        private Server(IEnumerable<SteamId> clients)
         {
             if (Instance == null)
             {

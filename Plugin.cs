@@ -5,9 +5,8 @@ using UnityEngine.UI;
 using UnityEngine;
 using BorisMultiplayer.InUnity;
 using System;
-using System.Diagnostics;
-using HarmonyLib;
 using System.Reflection;
+using ExtraBundle;
 
 namespace BorisMultiplayer;
 
@@ -107,8 +106,45 @@ public class Plugin : BaseUnityPlugin
 
     private void LoadPluginObjects()
     {
-        //GameObject multiplayerCanvasGO = Instantiate(Resources.MultiplayerCanvas);
-        
+        GameObject multiplayerCanvasGO = Instantiate(Resources.MultiplayerCanvas);
+
+        var scriptsInfo = multiplayerCanvasGO.GetComponentsInChildren<NeedenScriptInfo>();
+        foreach (var scriptInfo in scriptsInfo)
+        {
+            ScriptInfoToComponent(scriptInfo);
+        }
+    }
+
+    private Component ScriptInfoToComponent(NeedenScriptInfo info)
+    {
+        Type scriptType = Type.GetType(info.GetScriptFullName());
+
+        Component component = info.gameObject.AddComponent(scriptType);
+
+        var fields = info.GetFields();
+        for (int i = 0; i < fields.Length; i++)
+        {
+            Field field = fields[i];
+            Type fieldType = Type.GetType(field.Type);
+
+            object valueToSet;
+            if (field.ReferenceValue == null)
+            {
+                valueToSet = Convert.ChangeType(field.Value, fieldType);
+            }
+            else if (field.ReferenceValue is NeedenScriptInfo scriptInfo)
+            {
+                valueToSet = ScriptInfoToComponent(scriptInfo);
+            }
+            else
+            {
+                valueToSet = field.ReferenceValue;
+            }
+
+            scriptType.GetField(field.Name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(component, valueToSet);
+        }
+
+        return component;
     }
 
     //private static class Patcher

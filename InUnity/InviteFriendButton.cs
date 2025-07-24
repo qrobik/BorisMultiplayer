@@ -14,10 +14,10 @@ namespace BorisMultiplayer.InUnity
 
         private void Awake()
         {
-            _text = GetComponent<Text>();
-            _text.text = "Create Lobby";
+            //_text = GetComponent<Text>();
+            //_text.text = "Create Lobby";
 
-            _button = GetComponent<Button>();
+            //_button = GetComponent<Button>();
 
             SteamMatchmaking.OnLobbyEntered += OnLobbyEntered;
 

@@ -1,4 +1,5 @@
-﻿using Steamworks;
+﻿using BorisMultiplayer.Network;
+using Steamworks;
 using Steamworks.Data;
 using System;
 
@@ -146,6 +147,8 @@ namespace BorisMultiplayer
             ServerIP = ip;
             ServerPort = port;
             ServerID = id;
+
+            Server.Create();
         }
     }
 }
